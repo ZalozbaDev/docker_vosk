@@ -63,7 +63,9 @@ RUN git clone https://github.com/ZalozbaDev/vosk-server.git vosk-server
 RUN cd vosk-server && git checkout v2.4.1_webcaptioner
 
 # get ONNX runtime (for Silero)
-RUN wget https://github.com/microsoft/onnxruntime/releases/download/v1.12.1/onnxruntime-linux-x64-1.12.1.tgz
+# RUN wget https://github.com/microsoft/onnxruntime/releases/download/v1.12.1/onnxruntime-linux-x64-1.12.1.tgz
+# use our own copy if the github repo is down
+COPY onnxruntime_mirror/onnxruntime-linux-x64-1.12.1.tgz .
 RUN tar xvfz onnxruntime-linux-x64-1.12.1.tgz
 
 RUN cp    vosk-api/src/vosk_api.h                                                            /
