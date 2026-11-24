@@ -28,7 +28,9 @@ RUN cd common/cmdline/ && git clone https://github.com/ZalozbaDev/webrtc-audio-p
 RUN cd common/cmdline/ && cp -r ../../whisper.cpp .
 
 # get ONNX runtime (for Silero)
-RUN wget https://github.com/microsoft/onnxruntime/releases/download/v1.12.1/onnxruntime-linux-x64-1.12.1.tgz
+# RUN wget https://github.com/microsoft/onnxruntime/releases/download/v1.12.1/onnxruntime-linux-x64-1.12.1.tgz
+# use our own copy if the github repo is down
+COPY onnxruntime_mirror/onnxruntime-linux-x64-1.12.1.tgz .
 RUN mv onnxruntime-linux-x64-1.12.1.tgz common/cmdline/ && cd common/cmdline/ && tar xvfz onnxruntime-linux-x64-1.12.1.tgz
 
 RUN cd common/cmdline/ && ./build_recikts.sh
