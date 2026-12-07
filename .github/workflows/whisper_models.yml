@@ -20,7 +20,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        profile: ["hsb", "dsb", "dsb2612"]
+        profile: ["hsb", "dsb", "dsb2612", "dect"]
         include:
           - profile: hsb
             model: "Korla/whisper-large-v3-turbo-hsb-v1"
@@ -28,6 +28,8 @@ jobs:
             model: "Korla/whisper-large-v3-turbo-dsb"
           - profile: dsb2612
             model: "Korla/whisper-large-turbo-v3-dsb-v1"
+          - profile: dect
+            model: "Systran/faster-whisper-large-v2"
     env:
       DOCKER_IMAGE_NAME: ${{ github.repository }}
       PUSH: ${{ toJSON(github.event_name != 'pull_request') }}
