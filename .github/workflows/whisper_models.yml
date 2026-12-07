@@ -1,4 +1,4 @@
-name: ci-models
+name: ci-whisper-models
 on:
   workflow_dispatch:
   pull_request:
@@ -75,7 +75,7 @@ jobs:
         run: |
           mkdir cache
           mkdir whisper_models
-          docker run -e MODEL=${{matrix.model}} --mount type=bind,source=./cache,target=/cache/ --mount type=bind,source=./whisper_models,target=/output/ ghcr.io/zalozbadev/mudrowak:main /convert.sh
+          docker run -e MODEL=${{matrix.model}} --mount type=bind,source=./cache,target=/cache/ --mount type=bind,source=./whisper_models,target=/output/ ghcr.io/zalozbadev/mudrowak-whisper:main /convert.sh
       - name: Package model
         run: |
           oras push ghcr.io/zalozbadev/docker_vosk/model-${{matrix.profile}}:${{ github.sha }} './whisper_models'
