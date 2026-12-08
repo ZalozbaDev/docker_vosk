@@ -19,10 +19,14 @@ jobs:
       packages: write
     strategy:
       matrix:
-        profile: ["hsbw2v2"]
+        profile: ["hsbw2v2", "hsbw2v2025", "hsbw2v2024"]
         include:
           - profile: hsbw2v2
             model: "Korla/Wav2Vec2BertForCTC-hsb-0"
+          - profile: hsbw2v2025
+            model: "Korla/Wav2Vec2BertForCTC-hsb-2025"
+          - profile: hsbw2v2024
+            model: "Korla/Wav2Vec2BertForCTC-hsb-2024"
     env:
       DOCKER_IMAGE_NAME: ${{ github.repository }}
       PUSH: ${{ toJSON(github.event_name != 'pull_request') }}
