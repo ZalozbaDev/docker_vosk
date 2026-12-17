@@ -59,7 +59,7 @@ jobs:
         uses: crazy-max/ghaction-docker-meta@v5
         with:
           images: |
-            ghcr.io/${{ env.DOCKER_IMAGE_NAME }}
+            ghcr.io/${{ env.DOCKER_IMAGE_NAME }}/model-${{ matrix.profile }}
           tags: |
             type=ref,event=branch
             type=ref,event=pr
@@ -69,14 +69,34 @@ jobs:
             type=edge,branch=main
             # schedule (nightly) images
             type=schedule,pattern=nightly
-      - name: Setup oras
-        uses: oras-project/setup-oras@v1
+          labels: |
+            org.opencontainers.image.title=model-${{ matrix.profile }}
+            org.opencontainers.image.description=Whisper model ${{ matrix.model }}
+      # Dockerfile inline erzeugen (liegt außerhalb des Build-Contexts)
+      - name: Generate Dockerfile
+        run: |
+          cat > "$RUNNER_TEMP/Dockerfile" <<'EOF'
+          # syntax=docker/dockerfile:1
+          FROM scratch
+          COPY --link . /
+          EOF
       - name: Build model
         run: |
           mkdir cache
           mkdir whisper_models
           docker run -e MODEL=${{matrix.model}} --mount type=bind,source=./cache,target=/cache/ --mount type=bind,source=./whisper_models,target=/output/ ghcr.io/zalozbadev/mudrowak-whisper:main /convert.sh
-      - name: Package model
-        run: |
-          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
-          oras push ghcr.io/${OWNER}/docker_vosk/model-${{matrix.profile}}:${{ github.sha }} './whisper_models'
+      - name: Build and push Docker image
+        if: ${{ fromJSON(env.PUSH) }}
+        uses: docker/build-push-action@v6
+        with:
+          # allow creation for multiple platforms
+          platforms: |
+            linux/amd64
+          context: ./whisper_models
+          file: ${{ runner.temp }}/Dockerfile
+          load: false
+          push: true
+          cache-from: type=local,src=/tmp/.buildx-cache
+          cache-to: type=local,dest=/tmp/.buildx-cache,mode=max
+          labels: ${{ steps.docker_meta_public.outputs.labels }}
+          tags: ${{ steps.docker_meta_public.outputs.tags }}
